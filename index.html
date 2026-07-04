@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dial — HiBob Enterprise Cold-Call Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#12110F;
+    --surface:#1C1A17;
+    --surface-2:#242119;
+    --line:#332F27;
+    --coral:#FF5A36;
+    --coral-dim:#7a2c1c;
+    --teal:#3DDC97;
+    --amber:#E8B33D;
+    --text:#F5F1EA;
+    --muted:#93897A;
+    --faint:#5c5648;
+    --danger:#FF6B5E;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+  h1,h2,h3,.display{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-0.01em;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;}
+  button{font-family:'Inter',sans-serif;cursor:pointer;}
+  ::selection{background:var(--coral);color:#12110F;}
+
+  #app{min-height:100vh;display:flex;flex-direction:column;}
+
+  /* Top bar */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(18,17,15,0.92);backdrop-filter:blur(6px);z-index:50;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{width:28px;height:28px;border-radius:6px;background:var(--coral);display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:700;color:#12110F;font-size:15px;flex-shrink:0;}
+  .brand-name{font-family:'Fraunces',serif;font-weight:600;font-size:19px;}
+  .brand-sub{color:var(--muted);font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.03em;}
+  .navlinks{display:flex;gap:6px;align-items:center;}
+  .navbtn{background:none;border:1px solid transparent;color:var(--muted);padding:8px 14px;border-radius:7px;font-size:14px;font-weight:500;transition:all .15s;}
+  .navbtn:hover{color:var(--text);border-color:var(--line);}
+  .navbtn.active{color:var(--text);background:var(--surface);border-color:var(--line);}
+  .repchip{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);border:1px solid var(--line);padding:6px 10px;border-radius:20px;display:flex;align-items:center;gap:6px;}
+  .repchip .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);}
+
+  main{flex:1;max-width:920px;width:100%;margin:0 auto;padding:48px 28px 80px;}
+  .wide{max-width:1180px;}
+
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--coral);margin-bottom:10px;}
+  .lede{color:var(--muted);font-size:15px;line-height:1.6;max-width:560px;}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px;}
+  .card + .card{margin-top:16px;}
+
+  input[type=text],textarea,select{
+    width:100%;background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+    padding:13px 14px;border-radius:9px;font-size:15px;font-family:'Inter',sans-serif;outline:none;transition:border-color .15s;
+  }
+  input[type=text]:focus,textarea:focus,select:focus{border-color:var(--coral);}
+  label{display:block;font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.05em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+  .field{margin-bottom:20px;}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:9px;border:none;font-size:14.5px;font-weight:600;transition:all .15s;}
+  .btn-primary{background:var(--coral);color:#12110F;}
+  .btn-primary:hover{background:#ff6f4f;}
+  .btn-primary:disabled{background:var(--coral-dim);color:#a08477;cursor:not-allowed;}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--text);}
+  .btn-ghost:hover{border-color:var(--muted);}
+  .btn-danger{background:var(--danger);color:#12110F;}
+  .btn-block{width:100%;}
+
+  .diff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .diff-opt{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:14px;text-align:left;transition:all .15s;}
+  .diff-opt:hover{border-color:var(--muted);}
+  .diff-opt.sel{border-color:var(--coral);background:rgba(255,90,54,0.08);}
+  .diff-opt .dname{font-weight:600;font-size:13.5px;margin-bottom:4px;}
+  .diff-opt .ddesc{font-size:12px;color:var(--muted);line-height:1.4;}
+
+  .loader{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 20px;text-align:center;}
+  .spinner{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--coral);animation:spin 0.8s linear infinite;margin-bottom:20px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loader-msg{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--muted);}
+
+  .persona-head{display:flex;gap:18px;align-items:flex-start;margin-bottom:20px;}
+  .persona-avatar{width:56px;height:56px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:22px;font-weight:600;color:var(--coral);flex-shrink:0;}
+  .persona-name{font-size:22px;margin:0 0 2px;}
+  .persona-title{color:var(--muted);font-size:14px;}
+  .tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.04em;text-transform:uppercase;padding:3px 9px;border-radius:20px;border:1px solid var(--line);color:var(--muted);margin-right:6px;}
+  .subhead{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--faint);margin:22px 0 8px;}
+  .subhead:first-child{margin-top:0;}
+  ul.plain{margin:0;padding-left:18px;color:var(--text);font-size:14.5px;line-height:1.7;}
+  p.body{font-size:14.5px;line-height:1.7;color:var(--text);margin:0;}
+
+  /* Call screen */
+  .call-stage{display:flex;flex-direction:column;align-items:center;padding:30px 0 10px;}
+  .call-avatar{width:96px;height:96px;border-radius:50%;background:var(--surface-2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:36px;color:var(--coral);margin-bottom:16px;position:relative;transition:border-color .2s;}
+  .call-avatar.speaking{border-color:var(--coral);box-shadow:0 0 0 6px rgba(255,90,54,0.12);}
+  .call-name{font-size:19px;margin:0;}
+  .call-title{color:var(--muted);font-size:13px;margin-bottom:6px;}
+  .call-timer{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--muted);margin-bottom:24px;}
+  .waveform{display:flex;align-items:flex-end;gap:3px;height:28px;margin-bottom:26px;}
+  .wbar{width:3px;background:var(--faint);border-radius:2px;height:6px;transition:height .12s ease, background .12s;}
+  .waveform.ai .wbar{background:var(--coral);}
+  .waveform.user .wbar{background:var(--teal);}
+
+  .transcript{max-height:280px;overflow-y:auto;border-top:1px solid var(--line);margin-top:8px;padding-top:16px;}
+  .turn{margin-bottom:14px;font-size:14px;line-height:1.6;}
+  .turn .who{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:3px;}
+  .turn.persona .who{color:var(--coral);}
+  .turn.rep .who{color:var(--teal);}
+  .turn .txt{color:var(--text);}
+  .turn.system .who{color:var(--muted);}
+  .turn.system .txt{color:var(--muted);font-style:italic;}
+
+  .call-controls{display:flex;gap:10px;justify-content:center;margin-top:22px;}
+  .mic-btn{width:64px;height:64px;border-radius:50%;border:2px solid var(--line);background:var(--surface-2);display:flex;align-items:center;justify-content:center;transition:all .15s;}
+  .mic-btn.listening{border-color:var(--teal);background:rgba(61,220,151,0.1);animation:pulse 1.3s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,220,151,0.3);}70%{box-shadow:0 0 0 12px rgba(61,220,151,0);}100%{box-shadow:0 0 0 0 rgba(61,220,151,0);}}
+  .mic-btn svg{width:24px;height:24px;}
+  .fallback-row{display:flex;gap:8px;margin-top:16px;}
+  .live-transcript-box{display:none;width:100%;max-width:420px;background:var(--surface-2);border:1px solid var(--teal);border-radius:9px;padding:10px 13px;font-size:13.5px;color:var(--teal);font-family:'IBM Plex Mono',monospace;margin-top:12px;min-height:18px;line-height:1.5;}
+
+  .hint{font-size:12px;color:var(--faint);text-align:center;margin-top:12px;}
+
+  /* Scorecard */
+  .score-hero{display:flex;align-items:center;gap:24px;margin-bottom:26px;}
+  .score-ring{width:90px;height:90px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:28px;font-weight:600;flex-shrink:0;border:3px solid var(--line);}
+  .score-ring.good{border-color:var(--teal);color:var(--teal);}
+  .score-ring.mid{border-color:var(--amber);color:var(--amber);}
+  .score-ring.low{border-color:var(--danger);color:var(--danger);}
+  .cat-row{display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);}
+  .cat-row:last-child{border-bottom:none;}
+  .cat-name{width:190px;font-size:13.5px;font-weight:500;flex-shrink:0;}
+  .cat-bar-track{flex:1;height:6px;background:var(--surface-2);border-radius:4px;overflow:hidden;}
+  .cat-bar-fill{height:100%;background:var(--coral);border-radius:4px;}
+  .cat-score{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--muted);width:44px;text-align:right;flex-shrink:0;}
+  .cat-feedback{font-size:13px;color:var(--muted);line-height:1.5;margin-top:4px;}
+
+  /* Dashboard */
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+  .stat-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;}
+  .stat-num{font-family:'Fraunces',serif;font-size:28px;font-weight:600;}
+  .stat-label{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:0.05em;margin-top:2px;}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);font-weight:500;padding:10px 12px;border-bottom:1px solid var(--line);}
+  td{padding:12px;border-bottom:1px solid var(--line);}
+  tr.rowlink{cursor:pointer;transition:background .1s;}
+  tr.rowlink:hover{background:var(--surface-2);}
+  .score-pill{font-family:'IBM Plex Mono',monospace;font-size:12px;padding:3px 8px;border-radius:20px;display:inline-block;}
+  .score-pill.good{background:rgba(61,220,151,0.15);color:var(--teal);}
+  .score-pill.mid{background:rgba(232,179,61,0.15);color:var(--amber);}
+  .score-pill.low{background:rgba(255,107,94,0.15);color:var(--danger);}
+  .filter-row{display:flex;gap:10px;margin-bottom:18px;}
+  .filter-row select{width:auto;padding:9px 12px;font-size:13px;}
+  .empty{text-align:center;padding:60px 20px;color:var(--muted);}
+
+  .banner{border:1px solid var(--coral-dim);background:rgba(255,90,54,0.08);border-radius:10px;padding:14px 16px;font-size:13px;color:var(--text);margin-bottom:20px;line-height:1.6;}
+  .banner strong{color:var(--coral);}
+
+  .backrow{margin-bottom:20px;}
+  .backlink{color:var(--muted);font-size:13px;display:inline-flex;align-items:center;gap:6px;}
+  .backlink:hover{color:var(--text);}
+
+  @media (max-width:640px){
+    .diff-grid{grid-template-columns:1fr;}
+    .stats-row{grid-template-columns:repeat(2,1fr);}
+    main{padding:28px 16px 60px;}
+    .cat-name{width:130px;font-size:12.5px;}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============================= STATE ============================= */
+const S = {
+  view: 'loading',
+  repName: '',
+  company: '',
+  difficulty: null,
+  persona: null,
+  callId: null,
+  transcript: [], // {role: 'persona'|'rep'|'system', text}
+  callActive: false,
+  callEnded: false,
+  callStart: null,
+  timerInterval: null,
+  scoring: null,
+  dashboard: { calls: [], filterRep: 'all' },
+  currentDetail: null,
+  aiSpeaking: false,
+  listening: false,
+  recognition: null,
+  speechSupported: !!(window.SpeechRecognition || window.webkitSpeechRecognition),
+  micError: '',
+  voicesReady: false,
+  sitePassword: '',
+};
+
+let AVAILABLE_VOICES = [];
+const FEMALE_VOICE_HINTS = ['female','samantha','victoria','zira','susan','karen','moira','tessa','fiona','ava','allison','serena','kate','amy','emma','joanna','salli','kimberly','nicole','google uk english female','google us english female'];
+const MALE_VOICE_HINTS = ['male','daniel','david','alex','fred','mark','james','tom','justin','matthew','brian','eric','guy','ryan','google uk english male','google us english male'];
+const FEMALE_FIRST_NAMES = ['mary','patricia','jennifer','linda','elizabeth','barbara','susan','jessica','sarah','karen','lisa','nancy','betty','sandra','margaret','ashley','kimberly','emily','donna','michelle','amanda','melissa','deborah','stephanie','rebecca','laura','helen','amy','olivia','emma','ava','sophia','isabella','mia','charlotte','amelia','grace','chloe','victoria','samantha','rachel','katherine','natalie','priya','fatima','aisha'];
+const MALE_FIRST_NAMES = ['james','john','robert','michael','william','david','richard','joseph','thomas','charles','christopher','daniel','matthew','anthony','mark','donald','steven','andrew','paul','joshua','kenneth','kevin','brian','george','edward','ryan','jacob','nicholas','eric','jonathan','justin','samuel','benjamin','jack','tyler','aaron','henry','adam','nathan','zachary','arjun','mohammed','carlos'];
+
+function loadVoices(){
+  return new Promise(resolve=>{
+    let voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    if(voices.length){ AVAILABLE_VOICES = voices; resolve(voices); return; }
+    if(!window.speechSynthesis){ resolve([]); return; }
+    window.speechSynthesis.onvoiceschanged = ()=>{
+      AVAILABLE_VOICES = window.speechSynthesis.getVoices();
+      resolve(AVAILABLE_VOICES);
+    };
+    setTimeout(()=>{ AVAILABLE_VOICES = window.speechSynthesis.getVoices(); resolve(AVAILABLE_VOICES); }, 1200);
+  });
+}
+
+function guessGenderFromName(fullName){
+  const first = (fullName||'').trim().split(/\s+/)[0].toLowerCase();
+  if(FEMALE_FIRST_NAMES.includes(first)) return 'female';
+  if(MALE_FIRST_NAMES.includes(first)) return 'male';
+  return 'neutral';
+}
+
+function pickVoiceForGender(gender){
+  const pool = (AVAILABLE_VOICES.length ? AVAILABLE_VOICES : window.speechSynthesis.getVoices()).filter(v=>v.lang && v.lang.toLowerCase().startsWith('en'));
+  const list = pool.length ? pool : AVAILABLE_VOICES;
+  if(!list.length) return { voice: null, pitch: gender==='female'?1.3:gender==='male'?0.85:1.0, matched:false };
+
+  const wantHints = gender==='female' ? FEMALE_VOICE_HINTS : gender==='male' ? MALE_VOICE_HINTS : null;
+  const oppositeHints = gender==='female' ? MALE_VOICE_HINTS : gender==='male' ? FEMALE_VOICE_HINTS : null;
+
+  let voice = wantHints ? (list.find(v=> wantHints.some(h=> v.name.toLowerCase().includes(h))) || null) : null;
+  const matched = !!voice;
+
+  if(!voice){
+    // Fallback: never let the random pick land on a voice that's *known* to be the opposite gender —
+    // that's what produced the "female persona, male voice" bug. Prefer unlabeled voices instead.
+    const safePool = oppositeHints ? list.filter(v=> !oppositeHints.some(h=> v.name.toLowerCase().includes(h))) : list;
+    const finalPool = safePool.length ? safePool : list;
+    const idx = Math.abs(hashStr((S.persona&&S.persona.personaName)||'x')) % finalPool.length;
+    voice = finalPool[idx];
+  }
+
+  // If we couldn't confirm gender from the voice's name/label, use pitch so male/female are still audibly distinct.
+  let pitch = 1.0;
+  if(!matched){
+    if(gender==='female') pitch = 1.32;
+    else if(gender==='male') pitch = 0.83;
+  }
+  return { voice, pitch, matched };
+}
+
+const DIFFICULTIES = [
+  {
+    id: 'warm',
+    name: 'Busy but willing',
+    desc: 'Will hear you out for a bit if you earn it fast.',
+    prompt: `They are moderately receptive but genuinely time-pressed (mid-conversation between other tasks). They will give the rep roughly 20-30 seconds of grace to state a clear reason for the call before losing patience. They ask 1-2 real questions if the opening is decent. They will still push back on vague value props.`
+  },
+  {
+    id: 'skeptical',
+    name: 'Skeptical buyer',
+    desc: 'Typical enterprise HR/People leader. Guarded, has heard pitches before.',
+    prompt: `They are a seasoned enterprise buyer who gets cold calls constantly and is guarded and slightly annoyed by default. They demand a sharp, specific reason for the call within the first ~10-15 seconds or they will cut the rep off. They raise realistic objections (existing vendor, budget cycle, "send me an email", "we're not evaluating this right now"). They only warm up if the rep demonstrates real knowledge of their company and a credible, specific value angle.`
+  },
+  {
+    id: 'hostile',
+    name: 'Hang-up prone',
+    desc: 'Worst-case real-world call. Zero patience, will end the call fast.',
+    prompt: `They are irritated to be getting a cold call at all, extremely short on time, and have almost no patience for generic pitches. If the rep does not immediately state something specific and relevant to their company within the first 1-2 sentences, they will cut them off and end the call abruptly ("Not interested, don't call again" / hangs up). Even a strong opening only buys a little more time before they push to end it. This should feel like a genuinely difficult, realistic worst-case call.`
+  }
+];
+
+/* ============================= STORAGE HELPERS ============================= */
+async function storeGet(key, shared=false){
+  try{
+    if(window.storage){ const r = await window.storage.get(key, shared); return r ? r.value : null; }
+    return localStorage.getItem('dial:'+key);
+  }catch(e){ return null; }
+}
+async function storeSet(key, value, shared=false){
+  try{
+    if(window.storage){ await window.storage.set(key, value, shared); return; }
+    localStorage.setItem('dial:'+key, value);
+  }catch(e){ console.error('storage set failed', e); }
+}
+function slugify(s){ return (s||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''); }
+
+/* ============================= CLAUDE API ============================= */
+async function callClaude({system, messages, tools, max_tokens=1000}){
+  const usingProxy = !window.storage; // true once self-hosted outside Claude.ai
+  if(usingProxy && !S.sitePassword){
+    throw new Error('No site password set. Click "Password" in the top bar and enter it.');
+  }
+  let res;
+  if(usingProxy){
+    res = await fetch("/api/claude", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ sitePassword: S.sitePassword, system, messages, tools, max_tokens })
+    });
+  } else {
+    const body = { model: "claude-sonnet-4-6", max_tokens, messages };
+    if(system) body.system = system;
+    if(tools) body.tools = tools;
+    res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify(body)
+    });
+  }
+  const data = await res.json();
+  if(res.status === 401) throw new Error(data.error?.message || 'Incorrect site password.');
+  if(data.error) throw new Error(data.error.message || 'API error');
+  return data;
+}
+function extractText(data){
+  return (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+}
+function extractJSON(text){
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if(start===-1||end===-1) throw new Error('No JSON found in response');
+  return JSON.parse(text.slice(start, end+1));
+}
+
+/* ============================= RESEARCH / PERSONA ============================= */
+async function getOrBuildPersona(companyInput, difficultyId){
+  const slug = slugify(companyInput);
+  const cacheKey = `persona:${slug}`;
+  const cachedRaw = await storeGet(cacheKey, true);
+  if(cachedRaw){
+    try{
+      const cached = JSON.parse(cachedRaw);
+      const ageMs = Date.now() - (cached.researchedAt||0);
+      if(ageMs < 1000*60*60*24*30){ // 30 day cache
+        return { persona: cached.persona, fromCache: true };
+      }
+    }catch(e){}
+  }
+  const system = `You are a research analyst building a realistic cold-call roleplay persona for a HiBob enterprise sales rep to practice on. HiBob is an HR / People Operations platform (HRIS, performance management, compensation planning, workforce analytics) sold to mid-market and enterprise companies (roughly 200-5000+ employees).
+
+Use web search to research the target company (name or URL given by the user). Then respond with ONLY a raw JSON object, no markdown fences, no preamble, no commentary, in exactly this shape:
+
+{
+  "companyName": "string",
+  "industry": "string",
+  "employeeCountEstimate": "string",
+  "hqLocation": "string",
+  "likelyHRPainPoints": ["string","string","string"],
+  "currentHRStackGuess": "string, best guess or 'unknown' if not findable",
+  "personaName": "realistic first+last name",
+  "personaGender": "male or female — must match the personaName you chose",
+  "personaTitle": "realistic HR/People/Ops leadership title at this company",
+  "personaPersonality": "2-3 sentences on how they talk and their general disposition (not their patience level, that's handled separately)",
+  "personaObjections": ["string","string","string"],
+  "hibobValueAlignment": "2-3 sentences on where HiBob's actual value proposition genuinely fits or doesn't fit this specific company, grounded in the research, so the roleplay stays realistic rather than a guaranteed win",
+  "openingLine": "what the persona says when they pick up the phone — short, in character, realistic (e.g. impatient greeting, or a normal 'this is X')"
+}
+
+Ground every field in what you actually find. If the company is small/obscure and little is found, make reasonable, clearly-labeled estimates rather than inventing false specifics.`;
+
+  const data = await callClaude({
+    system,
+    messages: [{role:'user', content: `Research this company and build the roleplay persona: ${companyInput}`}],
+    tools: [{type:"web_search_20250305", name:"web_search"}],
+    max_tokens: 1800
+  });
+  const text = extractText(data);
+  const persona = extractJSON(text);
+  await storeSet(cacheKey, JSON.stringify({ persona, researchedAt: Date.now() }), true);
+  return { persona, fromCache: false };
+}
+
+/* ============================= CALL TURN LOGIC ============================= */
+function buildCallSystemPrompt(){
+  const diff = DIFFICULTIES.find(d=>d.id===S.difficulty);
+  const p = S.persona;
+  return `You are roleplaying as ${p.personaName}, ${p.personaTitle} at ${p.companyName}, in a cold-call roleplay used to train a HiBob enterprise sales rep. Stay fully in character. Never break character, never mention you are an AI, never coach the rep, never comment on the exercise itself.
+
+PERSONA: ${p.personaPersonality}
+COMPANY CONTEXT: ${p.industry}, approx ${p.employeeCountEstimate} employees, HQ ${p.hqLocation}. Likely HR pain points: ${p.likelyHRPainPoints.join('; ')}. Current HR stack guess: ${p.currentHRStackGuess}.
+REALISTIC OBJECTIONS YOU MAY RAISE: ${p.personaObjections.join('; ')}
+WHERE HIBOB GENUINELY DOES OR DOESN'T FIT: ${p.hibobValueAlignment}
+
+DIFFICULTY / PATIENCE LEVEL: ${diff.prompt}
+
+RULES:
+- Respond the way a real person on a phone call would: short, spoken, natural. 1-4 sentences max, usually shorter. No bullet points, no formatting.
+- Do not make this easy. Be genuinely skeptical and time-pressed per the difficulty level above. Do not cave just because the rep is polite — only respond well to specific, credible, relevant value statements.
+- If, per the difficulty level, this call should end (you lose patience, you're not interested, you decide to hang up), say a short realistic closing/hang-up line AND end your reply with the exact marker [CALL_ENDED] on its own at the very end (this marker will not be shown to the rep).
+- If the rep explicitly says goodbye or ends the call, respond briefly and end with [CALL_ENDED].
+- Otherwise, do not include [CALL_ENDED].`;
+}
+
+async function getPersonaReply(repText){
+  const history = [];
+  S.transcript.forEach(t=>{
+    if(t.role==='persona') history.push({role:'assistant', content: t.text});
+    if(t.role==='rep') history.push({role:'user', content: t.text});
+  });
+  history.push({role:'user', content: repText});
+  const data = await callClaude({
+    system: buildCallSystemPrompt(),
+    messages: history,
+    max_tokens: 300
+  });
+  let text = extractText(data);
+  let ended = false;
+  if(text.includes('[CALL_ENDED]')){
+    ended = true;
+    text = text.replace('[CALL_ENDED]','').trim();
+  }
+  return { text, ended };
+}
+
+/* ============================= SCORING ============================= */
+async function scoreCall(){
+  const transcriptText = S.transcript.filter(t=>t.role!=='system').map(t=>`${t.role==='persona'?S.persona.personaName:'REP'}: ${t.text}`).join('\n');
+  const system = `You are a sales coaching analyst for HiBob's enterprise sales team, evaluating a practice cold call. HiBob sells an HR / People Operations platform. Analyze the transcript below and grade the REP's performance (not the persona).
+
+Score these six categories from 0-100 each: "Opening & Hook", "Discovery Questions", "HiBob Value Alignment", "Objection Handling", "Call Control & Pacing", "Next Steps / Close". Be a strict, honest, real sales manager — do not inflate scores. A merely okay call should score in the 50s-60s. Only excellent, specific, well-earned moments should score 85+.
+
+Respond with ONLY a raw JSON object, no markdown, no preamble, in exactly this shape:
+{
+  "overallScore": number (0-100, weighted holistic average),
+  "categories": [
+    {"name":"Opening & Hook","score":number,"feedback":"1-2 sentence specific feedback"},
+    {"name":"Discovery Questions","score":number,"feedback":"..."},
+    {"name":"HiBob Value Alignment","score":number,"feedback":"..."},
+    {"name":"Objection Handling","score":number,"feedback":"..."},
+    {"name":"Call Control & Pacing","score":number,"feedback":"..."},
+    {"name":"Next Steps / Close","score":number,"feedback":"..."}
+  ],
+  "strengths": ["string","string"],
+  "improvements": ["string","string","string"],
+  "coachSummary": "3-4 sentence overall coaching summary in a direct, constructive sales-manager voice"
+}`;
+  const data = await callClaude({
+    system,
+    messages: [{role:'user', content: `Persona was: ${S.persona.personaName}, ${S.persona.personaTitle} at ${S.persona.companyName}. Difficulty: ${S.difficulty}.\n\nTRANSCRIPT:\n${transcriptText}`}],
+    max_tokens: 1400
+  });
+  return extractJSON(extractText(data));
+}
+
+/* ============================= VOICE: TTS ============================= */
+function speak(text, onDone){
+  if(!('speechSynthesis' in window)){ if(onDone) onDone(); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const diff = S.difficulty;
+  u.rate = diff==='hostile' ? 1.12 : diff==='skeptical' ? 1.05 : 1.0;
+  const gender = (S.persona.personaGender) || guessGenderFromName(S.persona.personaName);
+  const { voice, pitch, matched } = pickVoiceForGender(gender);
+  if(voice) u.voice = voice;
+  u.pitch = pitch;
+  const dbg = document.getElementById('voice-debug');
+  if(dbg) dbg.textContent = `voice: ${voice ? voice.name : 'browser default'} · target gender: ${gender}${matched?'':' (pitch-adjusted, no labeled voice found)'}`;
+  u.onstart = ()=>{ S.aiSpeaking = true; updateSpeakingUI(); };
+  u.onend = ()=>{ S.aiSpeaking = false; updateSpeakingUI(); if(onDone) onDone(); };
+  u.onerror = ()=>{ S.aiSpeaking = false; updateSpeakingUI(); if(onDone) onDone(); };
+  window.speechSynthesis.speak(u);
+}
+function hashStr(s){ let h=0; for(let i=0;i<s.length;i++){ h = (h<<5)-h+s.charCodeAt(i); h|=0; } return h; }
+
+/* ============================= VOICE: STT ============================= */
+function showMicError(msg){
+  S.micError = msg;
+  const el = document.getElementById('mic-error-banner');
+  if(el){ el.textContent = msg; el.style.display = msg ? 'block' : 'none'; }
+}
+
+function isEmbeddedFrame(){
+  try{ return window.self !== window.top; }catch(e){ return true; }
+}
+
+async function requestMicPermission(){
+  if(isEmbeddedFrame()){
+    showMicError('This app is running inside an embedded preview pane, which blocks microphone access by design (the browser never even shows a permission prompt). Open this app in its own browser tab — look for an expand / "open in new tab" icon — then tap "Enable microphone" again there.');
+    return;
+  }
+  if(window.isSecureContext===false){
+    showMicError('Microphone access needs a secure connection (https:// or localhost). This page is loaded over an insecure connection, so the browser blocks it.');
+    return;
+  }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    showMicError('This browser can\'t access the microphone. Try Chrome or Edge.');
+    return;
+  }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    stream.getTracks().forEach(t=>t.stop());
+    showMicError('Microphone enabled — tap the mic button to talk.');
+    setTimeout(()=>showMicError(''), 2500);
+  }catch(err){
+    showMicError('Microphone is blocked. If this app is inside an embedded preview pane, open it in its own browser tab (look for an expand/"open in new tab" icon on this app), then allow microphone access there and reload.');
+  }
+}
+
+function updateLiveTranscriptUI(text){
+  const box = document.getElementById('live-transcript-box');
+  if(!box) return;
+  if(S.listening || text){
+    box.style.display = 'block';
+    box.textContent = text && text.trim() ? text : 'listening… (say something)';
+  } else {
+    box.style.display = 'none';
+  }
+}
+
+function startListening(){
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!Rec){ showMicError('This browser doesn\'t support voice input. Use Chrome or Edge, or type your line below.'); return; }
+  if(isEmbeddedFrame()){
+    showMicError('Voice input is blocked here because this app is running inside an embedded preview pane — the browser silently denies microphone access to embedded frames. Open this app in its own browser tab (expand / "open in new tab" icon) and try again there, or just type your line below.');
+    return;
+  }
+  showMicError('');
+  S.liveTranscript = '';
+  const rec = new Rec();
+  rec.lang = 'en-US';
+  rec.interimResults = true;
+  rec.continuous = true;
+  rec.onstart = ()=>{ S.listening = true; updateSpeakingUI(); updateLiveTranscriptUI(''); };
+  rec.onresult = (e)=>{
+    let finalText = '';
+    let interimText = '';
+    for(let i = e.resultIndex; i < e.results.length; i++){
+      const t = e.results[i][0].transcript;
+      if(e.results[i].isFinal) finalText += t + ' ';
+      else interimText += t;
+    }
+    if(finalText) S.liveTranscript += finalText;
+    updateLiveTranscriptUI(S.liveTranscript + interimText);
+  };
+  rec.onerror = (e)=>{
+    S.listening = false; updateSpeakingUI();
+    if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){
+      showMicError('Microphone access was blocked. Tap "Enable microphone" below — if that doesn\'t prompt you, open this app in its own browser tab (not the embedded preview) and allow the mic there.');
+    } else if(e.error === 'no-speech'){
+      showMicError('No speech detected — tap the mic and try again, or type your line below.');
+    } else if(e.error === 'aborted'){
+      // user tapped stop — no message needed
+    } else {
+      showMicError('Voice input error (' + e.error + '). You can type your line below instead.');
+    }
+  };
+  rec.onend = ()=>{
+    S.listening = false; updateSpeakingUI();
+    const text = (S.liveTranscript||'').trim();
+    S.liveTranscript = '';
+    updateLiveTranscriptUI('');
+    if(text){ handleRepTurn(text); }
+  };
+  S.recognition = rec;
+  try{ rec.start(); }catch(e){ showMicError('Could not start the microphone. Try "Enable microphone" below or type your line.'); }
+}
+function stopListening(){
+  if(S.recognition){ try{ S.recognition.stop(); }catch(e){} }
+}
+
+/* ============================= CALL FLOW ============================= */
+async function startCall(){
+  S.callActive = true;
+  S.callEnded = false;
+  S.transcript = [];
+  S.callStart = Date.now();
+  render();
+  startTimer();
+  const opening = S.persona.openingLine;
+  S.transcript.push({role:'persona', text: opening});
+  render();
+  speak(opening);
+}
+
+async function handleRepTurn(text){
+  if(!text || !text.trim()) return;
+  S.transcript.push({role:'rep', text});
+  render();
+  S.aiThinking = true;
+  render();
+  try{
+    const { text: reply, ended } = await getPersonaReply(text);
+    S.aiThinking = false;
+    S.transcript.push({role:'persona', text: reply});
+    render();
+    speak(reply, ()=>{
+      if(ended) endCall('persona');
+    });
+  }catch(e){
+    S.aiThinking = false;
+    S.transcript.push({role:'system', text: 'Connection hiccup — try again.'});
+    render();
+  }
+}
+
+function startTimer(){
+  clearInterval(S.timerInterval);
+  S.timerInterval = setInterval(()=>{
+    const el = document.getElementById('call-timer');
+    if(el && S.callStart){
+      const secs = Math.floor((Date.now()-S.callStart)/1000);
+      const m = Math.floor(secs/60).toString().padStart(2,'0');
+      const s = (secs%60).toString().padStart(2,'0');
+      el.textContent = `${m}:${s}`;
+    }
+  }, 500);
+}
+
+async function endCall(reason){
+  clearInterval(S.timerInterval);
+  window.speechSynthesis.cancel();
+  stopListening();
+  S.callActive = false;
+  S.callEnded = true;
+  S.view = 'scoring';
+  render();
+  try{
+    const result = await scoreCall();
+    S.scoring = result;
+    await saveCall(result);
+    S.view = 'results';
+  }catch(e){
+    S.scoring = { error: true };
+    S.view = 'results';
+  }
+  render();
+}
+
+/* ============================= SAVE / DASHBOARD ============================= */
+async function saveCall(scoreResult){
+  const id = 'call_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+  S.callId = id;
+  const record = {
+    id, repName: S.repName, company: S.persona.companyName, personaName: S.persona.personaName,
+    personaTitle: S.persona.personaTitle, difficulty: S.difficulty, timestamp: Date.now(),
+    transcript: S.transcript, score: scoreResult
+  };
+  await storeSet(`call:${id}`, JSON.stringify(record), true);
+  let indexRaw = await storeGet('call-index', true);
+  let index = [];
+  try{ index = indexRaw ? JSON.parse(indexRaw) : []; }catch(e){ index = []; }
+  index.unshift({ id, repName: S.repName, company: S.persona.companyName, personaName: S.persona.personaName,
+    difficulty: S.difficulty, timestamp: Date.now(), overallScore: scoreResult.overallScore||0 });
+  await storeSet('call-index', JSON.stringify(index), true);
+}
+
+async function loadDashboard(){
+  const raw = await storeGet('call-index', true);
+  let calls = [];
+  try{ calls = raw ? JSON.parse(raw) : []; }catch(e){ calls = []; }
+  S.dashboard.calls = calls.sort((a,b)=>b.timestamp-a.timestamp);
+}
+
+async function openCallDetail(id){
+  const raw = await storeGet(`call:${id}`, true);
+  if(raw){ S.currentDetail = JSON.parse(raw); S.view = 'detail'; render(); }
+}
+
+/* ============================= UI HELPERS ============================= */
+function scoreClass(n){ if(n>=75) return 'good'; if(n>=55) return 'mid'; return 'low'; }
+function fmtDate(ts){ const d=new Date(ts); return d.toLocaleDateString(undefined,{month:'short',day:'numeric'}) + ' · ' + d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}); }
+function diffLabel(id){ const d=DIFFICULTIES.find(x=>x.id===id); return d?d.name:id; }
+
+function updateSpeakingUI(){
+  const avatar = document.getElementById('call-avatar');
+  if(avatar) avatar.classList.toggle('speaking', S.aiSpeaking);
+  const wave = document.getElementById('waveform');
+  if(wave){
+    wave.className = 'waveform ' + (S.aiSpeaking ? 'ai' : S.listening ? 'user' : '');
+    animateWave(wave, S.aiSpeaking || S.listening);
+  }
+  const micBtn = document.getElementById('mic-btn');
+  if(micBtn) micBtn.classList.toggle('listening', S.listening);
+  const statusEl = document.getElementById('call-status');
+  if(statusEl){
+    statusEl.textContent = S.aiSpeaking ? 'speaking…' : S.listening ? 'listening — tap mic again when you\'re done' : S.aiThinking ? 'thinking…' : 'your turn — tap mic to speak';
+  }
+}
+let waveTimer = null;
+function animateWave(el, active){
+  clearInterval(waveTimer);
+  if(!active){ el.querySelectorAll('.wbar').forEach(b=>b.style.height='6px'); return; }
+  waveTimer = setInterval(()=>{
+    el.querySelectorAll('.wbar').forEach(b=>{ b.style.height = (6+Math.random()*22)+'px'; });
+  }, 140);
+}
+
+/* ============================= RENDER ============================= */
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    ${renderTopbar()}
+    <main class="${S.view==='dashboard'?'wide':''}">
+      ${renderView()}
+    </main>
+  `;
+  attachHandlers();
+  if((S.view==='call') ) {
+    const wf = document.getElementById('waveform');
+    if(wf) animateWave(wf, S.aiSpeaking||S.listening);
+    const tEl = document.querySelector('.transcript');
+    if(tEl) tEl.scrollTop = tEl.scrollHeight;
+  }
+}
+
+function renderTopbar(){
+  if(S.view==='loading' || S.view==='identify') return `
+    <div class="topbar">
+      <div class="brand"><div class="brand-mark">D</div><div><div class="brand-name">Dial</div></div></div>
+    </div>`;
+  return `
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark">D</div>
+        <div><div class="brand-name">Dial</div><div class="brand-sub">HIBOB ENTERPRISE · COLD CALL TRAINER</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="navlinks">
+          <button class="navbtn ${S.view==='setup'||S.view==='briefing'||S.view==='call'||S.view==='scoring'||S.view==='results'?'active':''}" data-nav="setup">New call</button>
+          <button class="navbtn ${S.view==='dashboard'||S.view==='detail'?'active':''}" data-nav="dashboard">Coaching board</button>
+        </div>
+        <div class="repchip"><span class="dot"></span>${S.repName || 'rep'}</div>
+        ${!window.storage ? `<button class="navbtn" id="change-key-btn" title="Update the site password">Password</button>` : ''}
+      </div>
+    </div>`;
+}
+
+function renderView(){
+  switch(S.view){
+    case 'loading': return renderLoading();
+    case 'identify': return renderIdentify();
+    case 'setup': return renderSetup();
+    case 'researching': return renderResearching();
+    case 'briefing': return renderBriefing();
+    case 'call': return renderCall();
+    case 'scoring': return renderScoring();
+    case 'results': return renderResults();
+    case 'dashboard': return renderDashboard();
+    case 'detail': return renderDetail();
+    default: return '';
+  }
+}
+
+function renderLoading(){
+  return `<div class="loader"><div class="spinner"></div><div class="loader-msg">loading…</div></div>`;
+}
+
+function renderIdentify(){
+  const needsPassword = !window.storage;
+  return `
+    <div style="max-width:420px;margin:80px auto 0;text-align:center;">
+      <div class="brand-mark" style="width:44px;height:44px;font-size:22px;margin:0 auto 18px;">D</div>
+      <h1 class="display" style="font-size:26px;margin:0 0 8px;">Dial</h1>
+      <p class="lede" style="margin:0 auto 30px;">HiBob enterprise cold-call practice. Research a real target company, get a realistic buyer persona, and place the call — out loud.</p>
+      <div class="field" style="text-align:left;">
+        <label>Your name</label>
+        <input type="text" id="rep-name-input" placeholder="e.g. Sam Rivera" autocomplete="off" value="${escapeAttr(S.repName)}">
+      </div>
+      ${needsPassword ? `
+      <div class="field" style="text-align:left;">
+        <label>Site password</label>
+        <input type="password" id="site-password-input" placeholder="Ask whoever set this up" autocomplete="off" value="${escapeAttr(S.sitePassword)}">
+      </div>
+      ` : ''}
+      <button class="btn btn-primary btn-block" id="identify-continue">Continue</button>
+      <p class="hint">Shared with your team's coaching board so managers can review your calls.</p>
+    </div>`;
+}
+
+function renderSetup(){
+  return `
+    <div class="eyebrow">New practice call</div>
+    <h1 class="display" style="font-size:30px;margin:0 0 8px;">Who are you calling?</h1>
+    <p class="lede" style="margin-bottom:32px;">Drop in a company name or website. Dial will research it live and build a buyer persona grounded in what it finds — including where HiBob genuinely does or doesn't fit.</p>
+    <div class="card">
+      <div class="field">
+        <label>Company name or URL</label>
+        <input type="text" id="company-input" placeholder="e.g. Northwind Robotics, or northwindrobotics.com" value="${escapeAttr(S.company)}">
+      </div>
+      <div class="field">
+        <label>Difficulty</label>
+        <div class="diff-grid" id="diff-grid">
+          ${DIFFICULTIES.map(d=>`
+            <button type="button" class="diff-opt ${S.difficulty===d.id?'sel':''}" data-diff="${d.id}">
+              <div class="dname">${d.name}</div>
+              <div class="ddesc">${d.desc}</div>
+            </button>`).join('')}
+        </div>
+      </div>
+      ${!S.speechSupported ? `<div class="banner"><strong>Heads up —</strong> this browser doesn't support live speech recognition. You'll be able to type your side of the call instead of speaking it.</div>` : ''}
+      <button class="btn btn-primary btn-block" id="research-btn">Research company & build persona</button>
+    </div>`;
+}
+
+function renderResearching(){
+  return `<div class="loader">
+    <div class="spinner"></div>
+    <div class="loader-msg">researching ${escapeHtml(S.company)}…<br>building persona &amp; checking HiBob fit</div>
+  </div>`;
+}
+
+function renderBriefing(){
+  const p = S.persona;
+  const initial = (p.personaName||'?').charAt(0);
+  return `
+    <div class="backrow"><button class="backlink" data-nav="setup">← Change company / difficulty</button></div>
+    <div class="eyebrow">Pre-call briefing</div>
+    <div class="card">
+      <div class="persona-head">
+        <div class="persona-avatar">${initial}</div>
+        <div>
+          <h2 class="persona-name">${escapeHtml(p.personaName)}</h2>
+          <div class="persona-title">${escapeHtml(p.personaTitle)} · ${escapeHtml(p.companyName)}</div>
+          <div style="margin-top:8px;">
+            <span class="tag">${diffLabel(S.difficulty)}</span>
+            <span class="tag">${escapeHtml(p.employeeCountEstimate)}</span>
+            <span class="tag">${escapeHtml(p.industry)}</span>
+          </div>
+        </div>
+      </div>
+      <div class="subhead">Personality</div>
+      <p class="body">${escapeHtml(p.personaPersonality)}</p>
+      <div class="subhead">Likely HR pain points</div>
+      <ul class="plain">${p.likelyHRPainPoints.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>
+      <div class="subhead">Objections they may raise</div>
+      <ul class="plain">${p.personaObjections.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>
+      <div class="subhead">Where HiBob fits (or doesn't)</div>
+      <p class="body">${escapeHtml(p.hibobValueAlignment)}</p>
+      <div class="subhead">Current stack guess</div>
+      <p class="body">${escapeHtml(p.currentHRStackGuess)}</p>
+    </div>
+    <button class="btn btn-primary btn-block" id="start-call-btn" style="margin-top:18px;">Start the call</button>
+    <p class="hint">Speak out loud — Dial will transcribe you and speak the persona's replies back.</p>`;
+}
+
+function renderCall(){
+  const p = S.persona;
+  const initial = (p.personaName||'?').charAt(0);
+  const wbars = Array.from({length:20}).map(()=>`<div class="wbar"></div>`).join('');
+  return `
+    <div class="card">
+      <div class="call-stage">
+        <div class="call-avatar" id="call-avatar">${initial}</div>
+        <h3 class="call-name">${escapeHtml(p.personaName)}</h3>
+        <div class="call-title">${escapeHtml(p.personaTitle)} · ${escapeHtml(p.companyName)}</div>
+        <div class="hint mono" id="voice-debug" style="margin-bottom:6px;"></div>
+        <div class="call-timer mono" id="call-timer">00:00</div>
+        <div class="waveform" id="waveform">${wbars}</div>
+        <div id="call-status" class="hint" style="margin-top:-14px;margin-bottom:6px;">your turn — tap mic to speak</div>
+        <div id="mic-error-banner" class="banner" style="display:none;max-width:480px;"></div>
+        <div class="call-controls">
+          ${S.speechSupported ? `
+            <button class="mic-btn" id="mic-btn" title="Tap to speak, tap again when done">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#F5F1EA" stroke-width="1.8"><path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z"/><path d="M19 11a7 7 0 01-14 0M12 18v3"/></svg>
+            </button>` : ''}
+          <button class="btn btn-danger" id="end-call-btn">End call</button>
+        </div>
+        <div class="live-transcript-box" id="live-transcript-box"></div>
+        ${S.speechSupported ? `<button class="btn btn-ghost" id="enable-mic-btn" style="margin-top:12px;font-size:12.5px;padding:8px 14px;">Enable microphone</button>` : ''}
+        <div class="fallback-row" style="max-width:420px;width:100%;">
+          <input type="text" id="fallback-input" placeholder="Or type what you'd say…" style="flex:1;">
+          <button class="btn btn-primary" id="fallback-send">Send</button>
+        </div>
+      </div>
+      <div class="transcript">
+        ${S.transcript.map(t=>`
+          <div class="turn ${t.role}">
+            <div class="who">${t.role==='persona'?p.personaName:t.role==='rep'?S.repName||'You':'System'}</div>
+            <div class="txt">${escapeHtml(t.text)}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function renderScoring(){
+  return `<div class="loader"><div class="spinner"></div><div class="loader-msg">scoring the call against HiBob's sales rubric…</div></div>`;
+}
+
+function renderResults(){
+  if(!S.scoring || S.scoring.error){
+    return `<div class="card"><p class="body">Couldn't score this call — but it's been saved. <button class="btn btn-ghost" data-nav="dashboard">Go to coaching board</button></p></div>`;
+  }
+  const sc = S.scoring;
+  const cls = scoreClass(sc.overallScore);
+  return `
+    <div class="eyebrow">Call complete</div>
+    <div class="card">
+      <div class="score-hero">
+        <div class="score-ring ${cls}">${Math.round(sc.overallScore)}</div>
+        <div>
+          <h2 style="margin:0 0 6px;font-size:22px;" class="display">${escapeHtml(S.persona.companyName)} · ${diffLabel(S.difficulty)}</h2>
+          <p class="body" style="color:var(--muted);">${escapeHtml(sc.coachSummary)}</p>
+        </div>
+      </div>
+      <div class="subhead">Scorecard</div>
+      ${sc.categories.map(c=>`
+        <div class="cat-row" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="cat-name">${escapeHtml(c.name)}</div>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${c.score}%;"></div></div>
+            <div class="cat-score">${c.score}/100</div>
+          </div>
+          <div class="cat-feedback">${escapeHtml(c.feedback)}</div>
+        </div>`).join('')}
+      <div class="subhead">Strengths</div>
+      <ul class="plain">${sc.strengths.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>
+      <div class="subhead">To improve</div>
+      <ul class="plain">${sc.improvements.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px;">
+      <button class="btn btn-primary" data-nav="setup">Practice another call</button>
+      <button class="btn btn-ghost" data-nav="dashboard">View coaching board</button>
+    </div>`;
+}
+
+function renderDashboard(){
+  const calls = S.dashboard.calls;
+  const reps = [...new Set(calls.map(c=>c.repName))];
+  const filtered = S.dashboard.filterRep==='all' ? calls : calls.filter(c=>c.repName===S.dashboard.filterRep);
+  const avg = filtered.length ? Math.round(filtered.reduce((a,c)=>a+(c.overallScore||0),0)/filtered.length) : 0;
+  const totalCalls = filtered.length;
+  const bestRep = (()=>{
+    const byRep = {};
+    calls.forEach(c=>{ (byRep[c.repName]=byRep[c.repName]||[]).push(c.overallScore||0); });
+    let best=null, bestAvg=-1;
+    Object.entries(byRep).forEach(([rep,scores])=>{ const a=scores.reduce((x,y)=>x+y,0)/scores.length; if(a>bestAvg){bestAvg=a;best=rep;} });
+    return best;
+  })();
+  return `
+    <div class="eyebrow">Coaching board</div>
+    <h1 class="display" style="font-size:28px;margin:0 0 22px;">Team call history</h1>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num">${calls.length}</div><div class="stat-label">Total calls</div></div>
+      <div class="stat-card"><div class="stat-num">${reps.length}</div><div class="stat-label">Reps practicing</div></div>
+      <div class="stat-card"><div class="stat-num">${avg}</div><div class="stat-label">Avg score (filtered)</div></div>
+      <div class="stat-card"><div class="stat-num" style="font-size:18px;">${bestRep?escapeHtml(bestRep):'—'}</div><div class="stat-label">Top performer</div></div>
+    </div>
+    <div class="filter-row">
+      <select id="rep-filter">
+        <option value="all" ${S.dashboard.filterRep==='all'?'selected':''}>All reps</option>
+        ${reps.map(r=>`<option value="${escapeAttr(r)}" ${S.dashboard.filterRep===r?'selected':''}>${escapeHtml(r)}</option>`).join('')}
+      </select>
+    </div>
+    ${filtered.length===0 ? `<div class="empty">No calls yet. Practice one to see it here.</div>` : `
+    <table>
+      <thead><tr><th>Rep</th><th>Company</th><th>Persona</th><th>Difficulty</th><th>Score</th><th>When</th></tr></thead>
+      <tbody>
+        ${filtered.map(c=>`
+          <tr class="rowlink" data-detail="${c.id}">
+            <td>${escapeHtml(c.repName)}</td>
+            <td>${escapeHtml(c.company)}</td>
+            <td>${escapeHtml(c.personaName)}</td>
+            <td>${diffLabel(c.difficulty)}</td>
+            <td><span class="score-pill ${scoreClass(c.overallScore)}">${Math.round(c.overallScore)}</span></td>
+            <td class="mono" style="color:var(--muted);font-size:12px;">${fmtDate(c.timestamp)}</td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`}
+  `;
+}
+
+function renderDetail(){
+  const d = S.currentDetail;
+  if(!d) return renderDashboard();
+  const sc = d.score;
+  return `
+    <div class="backrow"><button class="backlink" data-nav="dashboard">← Coaching board</button></div>
+    <div class="eyebrow">${escapeHtml(d.repName)} · ${escapeHtml(d.company)}</div>
+    <div class="card">
+      <div class="score-hero">
+        <div class="score-ring ${scoreClass(sc.overallScore)}">${Math.round(sc.overallScore)}</div>
+        <div>
+          <h2 style="margin:0 0 6px;font-size:20px;" class="display">${escapeHtml(d.personaName)} · ${diffLabel(d.difficulty)}</h2>
+          <p class="body" style="color:var(--muted);">${escapeHtml(sc.coachSummary)}</p>
+        </div>
+      </div>
+      <div class="subhead">Scorecard</div>
+      ${sc.categories.map(c=>`
+        <div class="cat-row" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="cat-name">${escapeHtml(c.name)}</div>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${c.score}%;"></div></div>
+            <div class="cat-score">${c.score}/100</div>
+          </div>
+          <div class="cat-feedback">${escapeHtml(c.feedback)}</div>
+        </div>`).join('')}
+      <div class="subhead">Strengths</div>
+      <ul class="plain">${sc.strengths.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>
+      <div class="subhead">To improve</div>
+      <ul class="plain">${sc.improvements.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>
+      <div class="subhead">Transcript</div>
+      <div class="transcript" style="max-height:340px;">
+        ${d.transcript.filter(t=>t.role!=='system').map(t=>`
+          <div class="turn ${t.role}">
+            <div class="who">${t.role==='persona'?d.personaName:d.repName}</div>
+            <div class="txt">${escapeHtml(t.text)}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent = s==null?'':String(s); return d.innerHTML; }
+function escapeAttr(s){ return escapeHtml(s).replace(/"/g,'&quot;'); }
+
+/* ============================= EVENT HANDLERS ============================= */
+function attachHandlers(){
+  document.querySelectorAll('[data-nav]').forEach(el=>{
+    el.onclick = ()=>{
+      const v = el.getAttribute('data-nav');
+      if(v==='dashboard'){ loadDashboard().then(()=>{ S.view='dashboard'; render(); }); }
+      else { S.view = v; render(); }
+    };
+  });
+
+  const idInput = document.getElementById('rep-name-input');
+  const pwInput = document.getElementById('site-password-input');
+  const idBtn = document.getElementById('identify-continue');
+  if(idBtn){
+    idBtn.onclick = async ()=>{
+      const val = (idInput.value||'').trim();
+      if(!val) return;
+      if(pwInput){
+        const pw = (pwInput.value||'').trim();
+        if(!pw){ alert('Please enter the site password.'); return; }
+        S.sitePassword = pw;
+        localStorage.setItem('dial:site-password', pw);
+      }
+      S.repName = val;
+      await storeSet('my-rep-name', val, false);
+      S.view = 'setup';
+      render();
+    };
+  }
+  if(idInput){ idInput.onkeydown = (e)=>{ if(e.key==='Enter') idBtn.click(); }; idInput.focus(); }
+
+  const changeKeyBtn = document.getElementById('change-key-btn');
+  if(changeKeyBtn){
+    changeKeyBtn.onclick = ()=>{
+      const pw = prompt('Site password:', S.sitePassword||'');
+      if(pw !== null && pw.trim()){
+        S.sitePassword = pw.trim();
+        localStorage.setItem('dial:site-password', S.sitePassword);
+      }
+    };
+  }
+
+  const companyInput = document.getElementById('company-input');
+  if(companyInput){ companyInput.oninput = (e)=>{ S.company = e.target.value; }; }
+  document.querySelectorAll('[data-diff]').forEach(el=>{
+    el.onclick = ()=>{ S.difficulty = el.getAttribute('data-diff'); render(); };
+  });
+  const researchBtn = document.getElementById('research-btn');
+  if(researchBtn){
+    researchBtn.onclick = async ()=>{
+      if(!S.company.trim() || !S.difficulty) return;
+      S.view = 'researching';
+      render();
+      try{
+        const { persona } = await getOrBuildPersona(S.company.trim(), S.difficulty);
+        S.persona = persona;
+        S.view = 'briefing';
+      }catch(e){
+        S.view = 'setup';
+        alert('Research failed: ' + e.message + '. Try again.');
+      }
+      render();
+    };
+  }
+
+  const startCallBtn = document.getElementById('start-call-btn');
+  if(startCallBtn){ startCallBtn.onclick = ()=>{ S.view='call'; render(); startCall(); }; }
+
+  const micBtn = document.getElementById('mic-btn');
+  if(micBtn){
+    micBtn.onclick = ()=>{
+      if(S.aiSpeaking || S.aiThinking) return;
+      if(S.listening){ stopListening(); } else { startListening(); }
+    };
+  }
+  const endCallBtn = document.getElementById('end-call-btn');
+  if(endCallBtn){ endCallBtn.onclick = ()=> endCall('rep'); }
+
+  const enableMicBtn = document.getElementById('enable-mic-btn');
+  if(enableMicBtn){ enableMicBtn.onclick = requestMicPermission; }
+
+  const fallbackSend = document.getElementById('fallback-send');
+  const fallbackInput = document.getElementById('fallback-input');
+  if(fallbackSend){
+    fallbackSend.onclick = ()=>{
+      const v = fallbackInput.value;
+      fallbackInput.value = '';
+      handleRepTurn(v);
+    };
+    fallbackInput.onkeydown = (e)=>{ if(e.key==='Enter') fallbackSend.click(); };
+  }
+
+  const repFilter = document.getElementById('rep-filter');
+  if(repFilter){ repFilter.onchange = (e)=>{ S.dashboard.filterRep = e.target.value; render(); }; }
+
+  document.querySelectorAll('[data-detail]').forEach(el=>{
+    el.onclick = ()=> openCallDetail(el.getAttribute('data-detail'));
+  });
+}
+
+/* ============================= INIT ============================= */
+async function init(){
+  if('speechSynthesis' in window){ loadVoices(); }
+  if(!window.storage){
+    const savedPw = localStorage.getItem('dial:site-password');
+    if(savedPw) S.sitePassword = savedPw;
+  }
+  const savedName = await storeGet('my-rep-name', false);
+  if(savedName){ S.repName = savedName; }
+  if(savedName && (window.storage || S.sitePassword)){ S.view = 'setup'; }
+  else { S.view = 'identify'; }
+  render();
+}
+init();
+</script>
+</body>
+</html>
